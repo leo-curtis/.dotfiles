@@ -11,7 +11,7 @@ Inspired by other dotfile repos from Mathias Bynens and Adam Elmore, this setup 
 To set up a brand new machine from scratch, open your terminal and run the following command. It will clone the repository to your home directory and execute the installer:
 
 ```bash
-git clone https://github.com/leo-curtis/dotfiles ~/dotfiles; chmod +x ~/dotfiles/bootstrap.sh && ~/dotfiles/bootstrap.sh
+git clone https://github.com/leo-curtis/.dotfiles ~/.dotfiles; chmod +x ~/.dotfiles/bootstrap.sh && ~/.dotfiles/bootstrap.sh
 ```
 
 ---
