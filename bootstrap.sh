@@ -83,6 +83,26 @@ sync_file "$DOTFILES_DIR/config/.zshrc" ~/.zshrc
 sync_file "$DOTFILES_DIR/config/.vimrc" ~/.vimrc
 
 mkdir -p ~/.config/ghostty
-sync_file "$DOTFILES_DIR/config/ghostty.conf" ~/.config/ghostty/config
+# Ghostty requires an absolute `command =` path, which differs by OS
+# (/bin/zsh on macOS, /usr/bin/zsh on Linux, /opt/homebrew/bin/zsh, etc.).
+# Render a copy instead of symlinking so the installed config always matches
+# this machine, while keeping `command = ...` in the repo file as a default/template.
+ZSH_PATH="$(command -v zsh)"
+if [ -z "$ZSH_PATH" ]; then
+    echo "⚠️  zsh not found in PATH, falling back to OS default"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        ZSH_PATH="/bin/zsh"
+    else
+        ZSH_PATH="/usr/bin/zsh"
+    fi
+fi
+if [ -L "$HOME/.config/ghostty/config" ]; then
+    rm "$HOME/.config/ghostty/config"
+elif [ -e "$HOME/.config/ghostty/config" ]; then
+    echo "Backing up $HOME/.config/ghostty/config to $HOME/.config/ghostty/config.bak"
+    mv "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/config.bak"
+fi
+sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" > "$HOME/.config/ghostty/config"
+echo "👻 Ghostty config generated with command = $ZSH_PATH"
 
 echo "Finished! Please restart your shell."
