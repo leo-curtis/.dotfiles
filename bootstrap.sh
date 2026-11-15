@@ -5,6 +5,21 @@ set -e
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+# Move an existing path aside without destroying earlier backups.
+backup_file() {
+    local dest="$1"
+    local backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)"
+    local n=1
+
+    while [ -e "$backup" ]; do
+        backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)-${n}"
+        n=$((n + 1))
+    done
+
+    echo "Backing up $dest to $backup"
+    mv "$dest" "$backup"
+}
+
 echo "📦 Step 1: Running OS-specific installations..."
 if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "🍎 macOS detected..."
@@ -25,8 +40,30 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
     if command -v apt-get &> /dev/null; then
         echo "📦 Debian/Ubuntu environment detected (apt)"
         sudo apt-get update
-        xargs sudo apt-get install -y < "$DOTFILES_DIR/linux/apt_packages.txt"
-        
+
+        # Install one package at a time so a package missing from the distro's
+        # repositories (notably ghostty on Ubuntu) doesn't abort the rest.
+        APT_FAILED=()
+        while IFS= read -r pkg; do
+            if [ -z "$pkg" ]; then
+                continue
+            fi
+            echo "  → $pkg"
+            if ! sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg"; then
+                APT_FAILED+=("$pkg")
+            fi
+        done < "$DOTFILES_DIR/linux/apt_packages.txt"
+
+        if [ ${#APT_FAILED[@]} -gt 0 ]; then
+            echo "⚠️  Could not install: ${APT_FAILED[*]}"
+            case " ${APT_FAILED[*]} " in
+                *" ghostty "*)
+                    echo "   Ghostty isn't in the Ubuntu repositories. Install it from"
+                    echo "   https://ghostty.org/docs/install/binary#ubuntu and re-run this script."
+                    ;;
+            esac
+        fi
+
         echo "🤖 Installing OpenCode via curl..."
         curl -fsSL https://opencode.ai/install | bash
 
@@ -85,12 +122,17 @@ echo "🔗 Step 3: Symlinking configuration files..."
 sync_file() {
     local src="$1"
     local dest="$2"
-    
-    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-        echo "Backing up $dest to $dest.bak"
-        mv "$dest" "$dest.bak"
+
+    if [ -d "$dest" ] && [ ! -L "$dest" ]; then
+        echo "⚠️  $dest is a directory; skipping $src"
+        return 0
     fi
-    
+
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+        backup_file "$dest"
+    fi
+
+    mkdir -p "$(dirname "$dest")"
     ln -sf "$src" "$dest"
 }
 
@@ -102,7 +144,7 @@ mkdir -p ~/.config/ghostty
 # (/bin/zsh on macOS, /usr/bin/zsh on Linux, /opt/homebrew/bin/zsh, etc.).
 # Render a copy instead of symlinking so the installed config always matches
 # this machine, while keeping `command = ...` in the repo file as a default/template.
-ZSH_PATH="$(command -v zsh)"
+ZSH_PATH="$(command -v zsh || true)"
 if [ -z "$ZSH_PATH" ]; then
     echo "⚠️  zsh not found in PATH, falling back to OS default"
     if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -114,10 +156,11 @@ fi
 if [ -L "$HOME/.config/ghostty/config" ]; then
     rm "$HOME/.config/ghostty/config"
 elif [ -e "$HOME/.config/ghostty/config" ]; then
-    echo "Backing up $HOME/.config/ghostty/config to $HOME/.config/ghostty/config.bak"
-    mv "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/config.bak"
+    backup_file "$HOME/.config/ghostty/config"
 fi
-sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" > "$HOME/.config/ghostty/config"
+GHOSTTY_TMP="$(mktemp)"
+sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" > "$GHOSTTY_TMP"
+mv "$GHOSTTY_TMP" "$HOME/.config/ghostty/config"
 echo "👻 Ghostty config generated with command = $ZSH_PATH"
 
 echo "Finished! Please restart your shell."

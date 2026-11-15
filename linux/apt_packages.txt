@@ -1,7 +1,7 @@
 git
 zsh
 curl
+vim
 ghostty
 build-essential
 fontconfig
-

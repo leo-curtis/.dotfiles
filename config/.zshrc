@@ -25,5 +25,12 @@ alias ..="cd .."
 # Editor
 export EDITOR='vim'
 
+# Homebrew (macOS): make brew available in new shells
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+fi
+
 # Path
 export PATH="$HOME/bin:/usr/local/bin:$PATH"
