@@ -3,4 +3,5 @@ zsh
 curl
 ghostty
 base-devel
+ttf-jetbrains-mono-nerd
 

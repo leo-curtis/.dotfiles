@@ -30,6 +30,21 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
         echo "🤖 Installing OpenCode via curl..."
         curl -fsSL https://opencode.ai/install | bash
 
+        echo "🔤 Installing JetBrainsMono Nerd Font..."
+        NERD_FONTS_VERSION="v3.5.1"
+        FONT_DIR="$HOME/.local/share/fonts"
+        mkdir -p "$FONT_DIR"
+        if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
+            for variant in Regular Bold Italic BoldItalic; do
+                curl -fsSL -o "$FONT_DIR/JetBrainsMonoNerdFont-${variant}.ttf" \
+                    "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/${NERD_FONTS_VERSION}/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-${variant}.ttf"
+            done
+            fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
+            echo "✅ JetBrainsMono Nerd Font installed to $FONT_DIR"
+        else
+            echo "✅ JetBrainsMono Nerd Font already present, skipping"
+        fi
+
     # Check for Arch Linux (pacman)
     elif command -v pacman &> /dev/null; then
         echo "🏹 Arch Linux environment detected (pacman)"

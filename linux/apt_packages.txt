@@ -3,4 +3,5 @@ zsh
 curl
 ghostty
 build-essential
+fontconfig
 
