@@ -1,0 +1,54 @@
+# Dotfiles PowerShell profile.
+# Installed by windows/bootstrap.ps1 as a dot-source block inside
+# $PROFILE.CurrentUserAllHosts, so an existing profile is never overwritten.
+
+$env:EDITOR = 'nvim'
+$env:VISUAL = 'nvim'
+$env:FZF_DEFAULT_OPTS = '--height 50% --layout=reverse --border'
+
+# User-scope install locations first: mise and Scoop live here, and a shell
+# started before those PATH entries were registered still needs to find them.
+$env:PATH = "$HOME\.local\bin;$HOME\scoop\shims;$env:PATH"
+
+# --- prompt -----------------------------------------------------------------
+if (Get-Command starship -ErrorAction SilentlyContinue) {
+    $env:STARSHIP_CONFIG = Join-Path $HOME '.config\starship.toml'
+    (& starship init powershell) | Out-String | Invoke-Expression
+}
+
+# --- toolchain activation ---------------------------------------------------
+# mise reads ~/.config/mise/config.toml and puts the selected tools on PATH.
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    (& mise activate pwsh) | Out-String | Invoke-Expression
+}
+
+# --- zoxide -----------------------------------------------------------------
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    (& zoxide init powershell) | Out-String | Invoke-Expression
+}
+
+# --- readline ---------------------------------------------------------------
+if (Get-Module -ListAvailable PSReadLine) {
+    try {
+        Set-PSReadLineOption -PredictionSource History
+        Set-PSReadLineOption -HistorySearchCursorMovesToEnd
+        Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
+        Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
+    } catch {
+        # older PSReadLine builds do not support every option
+    }
+}
+
+# --- navigation -------------------------------------------------------------
+function ll { eza --long --all --git --group-directories-first @args }
+function la { eza --all --group-directories-first @args }
+function lt { eza --tree --level=2 @args }
+function .. { Set-Location .. }
+function ... { Set-Location ..\.. }
+function g { git @args }
+function lg { lazygit @args }
+function v { nvim @args }
+
+# --- quality of life --------------------------------------------------------
+Set-Alias -Name which -Value Get-Command
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'

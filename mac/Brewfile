@@ -1,5 +1,0 @@
-tap "anomalyco/tap"
-brew "opencode"
-brew "vim"
-cask "ghostty"
-cask "font-jetbrains-mono-nerd-font"

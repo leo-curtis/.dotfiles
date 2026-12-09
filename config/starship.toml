@@ -1,0 +1,57 @@
+# Shared Starship prompt for zsh (macOS/Linux) and PowerShell (Windows).
+# Catppuccin Mocha-ish palette.
+
+add_newline = true
+command_timeout = 2000
+
+format = """
+$os$directory$git_branch$git_status$nodejs$python$golang$java$cmd_duration$line_break$character"""
+
+[os]
+format = "[$symbol]($style) "
+style = "bold #cba6f7"
+
+[os.symbols]
+Windows = "󰍲 "
+Ubuntu = " "
+Macos = " "
+
+[directory]
+format = "[$path]($style) "
+style = "bold #89b4fa"
+truncation_length = 3
+truncate_to_repo = false
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+style = "#a6e3a1"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "#f9e2af"
+
+[nodejs]
+format = "[$symbol($version )]($style)"
+style = "#a6e3a1"
+
+[python]
+format = "[$symbol($version )]($style)"
+style = "#f9e2af"
+
+[golang]
+format = "[$symbol($version )]($style)"
+style = "#89dceb"
+
+[java]
+format = "[$symbol($version )]($style)"
+style = "#f38ba8"
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration]($style) "
+style = "bold #6c7086"
+
+[character]
+success_symbol = "[❯](bold #a6e3a1)"
+error_symbol = "[❯](bold #f38ba8)"
+vimcmd_symbol = "[❮](bold #f9e2af)"

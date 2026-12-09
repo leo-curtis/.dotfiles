@@ -1,0 +1,59 @@
+# Global mise configuration — linked to ~/.config/mise/config.toml on every OS.
+#
+# One place for toolchains (tools) and machine-level packages (bootstrap.packages).
+# Machine-specific extras go in ~/.config/mise/config.local.toml, which is
+# untracked and merges over this file automatically.
+#
+# Every bootstrap package is prefixed with its manager on purpose: an unprefixed
+# key lets mise pick winget on Windows, which we do not want to rely on.
+
+[tools]
+# Runtimes and toolchains
+node = "24"              # matches sweeper CI
+pnpm = "latest"          # honors packageManager pins per project
+python = "3.13"
+uv = "latest"
+go = "1.27"
+java = "temurin-25"      # sets JAVA_HOME; LTS
+
+# Editors and agents
+neovim = "latest"
+herdr = "latest"
+opencode = "latest"
+
+# CLI utilities
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+jq = "latest"
+bat = "latest"
+eza = "latest"
+zoxide = "latest"
+starship = "latest"
+delta = "latest"
+lazygit = "latest"
+github-cli = "latest"
+
+[bootstrap.packages]
+# Windows: Scoop in user scope (mise adds known buckets such as nerd-fonts).
+"scoop:git" = { os = "windows" }
+"scoop:nerd-fonts/JetBrainsMono-NF" = { os = "windows" }
+
+# macOS: terminal and font
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:font-jetbrains-mono-nerd-font" = { os = ["macos", "linux"] }
+
+# Debian/Ubuntu (skipped elsewhere)
+"apt:git" = { os = "linux" }
+"apt:zsh" = { os = "linux" }
+"apt:curl" = { os = "linux" }
+"apt:build-essential" = { os = "linux" }
+"apt:fontconfig" = { os = "linux" }
+
+# Arch Linux (skipped elsewhere)
+"pacman:git" = { os = "linux" }
+"pacman:zsh" = { os = "linux" }
+"pacman:curl" = { os = "linux" }
+"pacman:base-devel" = { os = "linux" }
+"pacman:ghostty" = { os = "linux" }
+"pacman:ttf-jetbrains-mono-nerd" = { os = "linux" }

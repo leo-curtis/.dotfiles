@@ -1,7 +1,0 @@
-git
-zsh
-curl
-vim
-ghostty
-base-devel
-ttf-jetbrains-mono-nerd

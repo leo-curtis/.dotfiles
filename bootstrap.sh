@@ -1,166 +1,123 @@
 #!/bin/bash
+# Dotfiles bootstrap for macOS and Linux.
+# Windows uses windows/bootstrap.ps1.
+#
+# mise is the single control plane: toolchains and host packages both come from
+# config/mise/config.toml. This script only installs mise, links configs, and
+# boots the shell pieces mise does not manage (zsh plugins, fonts, Ghostty).
 
-# Stop script if any command fails
 set -e
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+mkdir -p "$STATE_DIR"
 
-# Move an existing path aside without destroying earlier backups.
+log() { printf '\033[1;36m==> %s\033[0m\n' "$*"; }
+
 backup_file() {
     local dest="$1"
     local backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)"
     local n=1
-
     while [ -e "$backup" ]; do
         backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)-${n}"
         n=$((n + 1))
     done
-
-    echo "Backing up $dest to $backup"
+    log "Backing up $dest -> $backup"
     mv "$dest" "$backup"
 }
 
-echo "📦 Step 1: Running OS-specific installations..."
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    echo "🍎 macOS detected..."
-    if ! command -v brew &> /dev/null; then
-        echo "🍺 Installing Homebrew..."
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-        
-        # Add brew to path for the rest of the script
-        eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
-    fi
-    echo "🍺 Installing apps from Brewfile (Ghostty, OpenCode, etc.)..."
-    brew bundle --file="$DOTFILES_DIR/mac/Brewfile"
-
-elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    echo "🐧 Linux detected..."
-    
-    # Check for Debian/Ubuntu (apt)
-    if command -v apt-get &> /dev/null; then
-        echo "📦 Debian/Ubuntu environment detected (apt)"
-        sudo apt-get update
-
-        # Install one package at a time so a package missing from the distro's
-        # repositories (notably ghostty on Ubuntu) doesn't abort the rest.
-        APT_FAILED=()
-        while IFS= read -r pkg; do
-            if [ -z "$pkg" ]; then
-                continue
-            fi
-            echo "  → $pkg"
-            if ! sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg"; then
-                APT_FAILED+=("$pkg")
-            fi
-        done < "$DOTFILES_DIR/linux/apt_packages.txt"
-
-        if [ ${#APT_FAILED[@]} -gt 0 ]; then
-            echo "⚠️  Could not install: ${APT_FAILED[*]}"
-            case " ${APT_FAILED[*]} " in
-                *" ghostty "*)
-                    echo "   Ghostty isn't in the Ubuntu repositories. Install it from"
-                    echo "   https://ghostty.org/docs/install/binary#ubuntu and re-run this script."
-                    ;;
-            esac
-        fi
-
-        echo "🤖 Installing OpenCode via curl..."
-        curl -fsSL https://opencode.ai/install | bash
-
-        echo "🔤 Installing JetBrainsMono Nerd Font..."
-        NERD_FONTS_VERSION="v3.5.1"
-        FONT_DIR="$HOME/.local/share/fonts"
-        mkdir -p "$FONT_DIR"
-        if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
-            for variant in Regular Bold Italic BoldItalic; do
-                curl -fsSL -o "$FONT_DIR/JetBrainsMonoNerdFont-${variant}.ttf" \
-                    "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/${NERD_FONTS_VERSION}/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-${variant}.ttf"
-            done
-            fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
-            echo "✅ JetBrainsMono Nerd Font installed to $FONT_DIR"
-        else
-            echo "✅ JetBrainsMono Nerd Font already present, skipping"
-        fi
-
-    # Check for Arch Linux (pacman)
-    elif command -v pacman &> /dev/null; then
-        echo "🏹 Arch Linux environment detected (pacman)"
-        sudo pacman -Syu --noconfirm
-        
-        # Install base packages
-        echo "⚙️  Installing base packages..."
-        sudo pacman -S --needed --noconfirm - < "$DOTFILES_DIR/linux/pacman_packages.txt"
-        
-        echo "🤖 Installing OpenCode..."
-        curl -fsSL https://opencode.ai/install | bash
-    else
-        echo "⚠️  Unknown Linux distribution. Skipping system package installation."
-    fi
-fi
-
-echo "🚀 Step 2: Setting up Zsh & Plugins..."
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    echo "✨ Installing Oh My Zsh..."
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-fi
-
-ZSH_CUSTOM="$HOME/.oh-my-zsh/custom"
-
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
-    echo "✨ Installing zsh-autosuggestions..."
-    git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-fi
-
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
-    echo "🎨 Installing zsh-syntax-highlighting..."
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-fi
-
-echo "🔗 Step 3: Symlinking configuration files..."
-
-# Function to safely symlink files
 sync_file() {
-    local src="$1"
-    local dest="$2"
-
-    if [ -d "$dest" ] && [ ! -L "$dest" ]; then
-        echo "⚠️  $dest is a directory; skipping $src"
-        return 0
-    fi
-
+    local src="$1" dest="$2"
+    mkdir -p "$(dirname "$dest")"
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then
         backup_file "$dest"
+    elif [ -L "$dest" ]; then
+        rm -f "$dest"
     fi
-
-    mkdir -p "$(dirname "$dest")"
-    ln -sf "$src" "$dest"
+    ln -s "$src" "$dest"
+    log "Linked $dest -> $src"
 }
 
-sync_file "$DOTFILES_DIR/config/.zshrc" ~/.zshrc
-sync_file "$DOTFILES_DIR/config/.vimrc" ~/.vimrc
+# --- 1. mise ---------------------------------------------------------------
+if ! command -v mise >/dev/null 2>&1; then
+    log "Installing mise"
+    curl -fsSL https://mise.run | sh
+fi
+export PATH="$HOME/.local/bin:$PATH"
 
-mkdir -p ~/.config/ghostty
-# Ghostty requires an absolute `command =` path, which differs by OS
-# (/bin/zsh on macOS, /usr/bin/zsh on Linux, /opt/homebrew/bin/zsh, etc.).
-# Render a copy instead of symlinking so the installed config always matches
-# this machine, while keeping `command = ...` in the repo file as a default/template.
-ZSH_PATH="$(command -v zsh || true)"
-if [ -z "$ZSH_PATH" ]; then
-    echo "⚠️  zsh not found in PATH, falling back to OS default"
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        ZSH_PATH="/bin/zsh"
-    else
-        ZSH_PATH="/usr/bin/zsh"
+# Homebrew is a prerequisite for the macOS casks in config.toml.
+if [[ "$OSTYPE" == "darwin"* ]] && ! command -v brew >/dev/null 2>&1; then
+    log "Installing Homebrew"
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+# --- 2. link configs -------------------------------------------------------
+log "Linking configuration"
+sync_file "$DOTFILES_DIR/config/.zshrc" "$HOME/.zshrc"
+sync_file "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
+sync_file "$DOTFILES_DIR/config/mise/config.toml" "$HOME/.config/mise/config.toml"
+
+mkdir -p "$HOME/.config"
+if [ -L "$HOME/.config/nvim" ]; then
+    rm -f "$HOME/.config/nvim"
+elif [ -e "$HOME/.config/nvim" ]; then
+    backup_file "$HOME/.config/nvim"
+fi
+ln -s "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
+log "Linked $HOME/.config/nvim"
+
+# Ghostty needs an absolute zsh path, so render instead of symlinking.
+if [[ "$OSTYPE" == "darwin"* || "$OSTYPE" == "linux-gnu"* ]]; then
+    mkdir -p "$HOME/.config/ghostty"
+    if [ -L "$HOME/.config/ghostty/config" ]; then
+        rm "$HOME/.config/ghostty/config"
+    elif [ -e "$HOME/.config/ghostty/config" ]; then
+        backup_file "$HOME/.config/ghostty/config"
+    fi
+    ZSH_PATH="$(command -v zsh || true)"
+    if [ -z "$ZSH_PATH" ]; then
+        if [[ "$OSTYPE" == "darwin"* ]]; then ZSH_PATH=/bin/zsh; else ZSH_PATH=/usr/bin/zsh; fi
+    fi
+    sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" \
+        > "$HOME/.config/ghostty/config"
+    log "Ghostty config rendered with command = $ZSH_PATH"
+fi
+
+# --- 3. zsh plugins --------------------------------------------------------
+ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+mkdir -p "$ZSH_PLUGINS"
+if [ ! -d "$ZSH_PLUGINS/zsh-autosuggestions" ]; then
+    git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions \
+        "$ZSH_PLUGINS/zsh-autosuggestions"
+fi
+if [ ! -d "$ZSH_PLUGINS/zsh-syntax-highlighting" ]; then
+    git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting \
+        "$ZSH_PLUGINS/zsh-syntax-highlighting"
+fi
+
+# --- 4. fonts (Linux only; the cask handles macOS) -------------------------
+if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    FONT_DIR="$HOME/.local/share/fonts"
+    mkdir -p "$FONT_DIR"
+    if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
+        log "Installing JetBrainsMono Nerd Font"
+        for variant in Regular Bold Italic BoldItalic; do
+            curl -fsSL -o "$FONT_DIR/JetBrainsMonoNerdFont-${variant}.ttf" \
+                "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.1/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-${variant}.ttf"
+        done
+        fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
     fi
 fi
-if [ -L "$HOME/.config/ghostty/config" ]; then
-    rm "$HOME/.config/ghostty/config"
-elif [ -e "$HOME/.config/ghostty/config" ]; then
-    backup_file "$HOME/.config/ghostty/config"
-fi
-GHOSTTY_TMP="$(mktemp)"
-sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" > "$GHOSTTY_TMP"
-mv "$GHOSTTY_TMP" "$HOME/.config/ghostty/config"
-echo "👻 Ghostty config generated with command = $ZSH_PATH"
 
-echo "Finished! Please restart your shell."
+# --- 5. packages + tools ---------------------------------------------------
+log "mise bootstrap (host packages, then toolchains)"
+mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+mise bootstrap --yes
+
+# Old oh-my-zsh is intentionally not deleted; remove it yourself if present:
+if [ -d "$HOME/.oh-my-zsh" ]; then
+    log "Note: ~/.oh-my-zsh still exists and is no longer used."
+fi
+
+log "Done. Restart your shell."

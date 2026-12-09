@@ -1,0 +1,23 @@
+{
+  "$schema": "https://aka.ms/terminal-profiles-schema",
+  "profiles": [
+    {
+      "guid": "{7d1b2f8a-3c4e-5a6b-9d0e-1f2a3b4c5d6e}",
+      "name": "PowerShell 7 (dotfiles)",
+      "commandline": "pwsh.exe -NoLogo",
+      "startingDirectory": "%USERPROFILE%",
+      "icon": "ms-appx:///ProfileIcons/pwsh.png",
+      "colorScheme": "One Half Dark",
+      "font": {
+        "face": "JetBrainsMono Nerd Font",
+        "size": 11
+      },
+      "opacity": 95,
+      "useAcrylic": true,
+      "padding": "8, 8, 8, 8",
+      "historySize": 10000,
+      "closeOnExit": "graceful",
+      "hidden": false
+    }
+  ]
+}
