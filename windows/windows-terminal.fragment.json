@@ -1,5 +1,53 @@
 {
   "$schema": "https://aka.ms/terminal-profiles-schema",
+  "schemes": [
+    {
+      "name": "Rose Pine",
+      "background": "#191724",
+      "foreground": "#e0def4",
+      "cursorColor": "#e0def4",
+      "selectionBackground": "#403d52",
+      "black": "#26233a",
+      "red": "#eb6f92",
+      "green": "#31748f",
+      "yellow": "#f6c177",
+      "blue": "#9ccfd8",
+      "purple": "#c4a7e7",
+      "cyan": "#ebbcba",
+      "white": "#e0def4",
+      "brightBlack": "#6e6a86",
+      "brightRed": "#eb6f92",
+      "brightGreen": "#31748f",
+      "brightYellow": "#f6c177",
+      "brightBlue": "#9ccfd8",
+      "brightPurple": "#c4a7e7",
+      "brightCyan": "#ebbcba",
+      "brightWhite": "#e0def4"
+    },
+    {
+      "name": "Gruvbox Dark Hard",
+      "background": "#1d2021",
+      "foreground": "#ebdbb2",
+      "cursorColor": "#ebdbb2",
+      "selectionBackground": "#504945",
+      "black": "#282828",
+      "red": "#cc241d",
+      "green": "#98971a",
+      "yellow": "#d79921",
+      "blue": "#458588",
+      "purple": "#b16286",
+      "cyan": "#689d6a",
+      "white": "#a89984",
+      "brightBlack": "#928374",
+      "brightRed": "#fb4934",
+      "brightGreen": "#b8bb26",
+      "brightYellow": "#fabd2f",
+      "brightBlue": "#83a598",
+      "brightPurple": "#d3869b",
+      "brightCyan": "#8ec07c",
+      "brightWhite": "#ebdbb2"
+    }
+  ],
   "profiles": [
     {
       "guid": "{7d1b2f8a-3c4e-5a6b-9d0e-1f2a3b4c5d6e}",
@@ -7,7 +55,7 @@
       "commandline": "pwsh.exe -NoLogo",
       "startingDirectory": "%USERPROFILE%",
       "icon": "ms-appx:///ProfileIcons/pwsh.png",
-      "colorScheme": "One Half Dark",
+      "colorScheme": "Rose Pine",
       "font": {
         "face": "JetBrainsMono Nerd Font",
         "size": 11

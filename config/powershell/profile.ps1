@@ -39,6 +39,13 @@ if (Get-Module -ListAvailable PSReadLine) {
     }
 }
 
+# --- theme switcher ---------------------------------------------------------
+# One switch for Windows Terminal, herdr and Neovim. See windows/theme.ps1.
+$global:DotfilesRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+function theme {
+    & (Join-Path $global:DotfilesRoot 'windows\theme.ps1') @args
+}
+
 # --- navigation -------------------------------------------------------------
 function ll { eza --long --all --git --group-directories-first @args }
 function la { eza --all --group-directories-first @args }

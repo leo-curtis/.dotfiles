@@ -88,7 +88,7 @@ if (-not $DryRun -and -not (Get-Command scoop -ErrorAction SilentlyContinue)) {
 # ---------------------------------------------------------------- configs
 $links = @(
     @{ source = Join-Path $script:RepoRoot 'config\mise\config.toml';    dest = Join-Path $HOME '.config\mise\config.toml' },
-    @{ source = Join-Path $script:RepoRoot 'config\nvim';                 dest = Join-Path $HOME '.config\nvim' },
+    @{ source = Join-Path $script:RepoRoot 'config\nvim';                 dest = Join-Path $env:LOCALAPPDATA 'nvim' },
     @{ source = Join-Path $script:RepoRoot 'config\starship.toml';        dest = Join-Path $HOME '.config\starship.toml' }
 )
 
