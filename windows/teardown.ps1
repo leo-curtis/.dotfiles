@@ -37,9 +37,11 @@ $ErrorActionPreference = 'Continue'
 $beginMarker = '# >>> dotfiles >>>'
 $endMarker = '# <<< dotfiles <<<'
 
-Add-Journal -Event 'teardown-start' -Message 'Windows teardown started' -Data @{
-    keepPackages = [bool]$KeepPackages
-    purgeState   = [bool]$PurgeState
+if (-not $WhatIfPreference) {
+    Add-Journal -Event 'teardown-start' -Message 'Windows teardown started' -Data @{
+        keepPackages = [bool]$KeepPackages
+        purgeState   = [bool]$PurgeState
+    }
 }
 
 # ---------------------------------------------------------------- configs
@@ -97,8 +99,10 @@ if (-not $KeepPackages) {
     }
 
     # Scoop normally cleans these up; remove leftovers defensively.
-    Remove-UserPathEntry (Join-Path $HOME 'scoop\shims')
-    Remove-UserPathEntry (Join-Path $HOME 'scoop')
+    if ($PSCmdlet.ShouldProcess('User PATH', 'Remove Scoop entries')) {
+        Remove-UserPathEntry (Join-Path $HOME 'scoop\shims')
+        Remove-UserPathEntry (Join-Path $HOME 'scoop')
+    }
 
     if (Get-Command mise -ErrorAction SilentlyContinue) {
         if ($PSCmdlet.ShouldProcess('mise', 'Remove mise CLI, tools and data (config dir kept)')) {
@@ -108,7 +112,9 @@ if (-not $KeepPackages) {
         }
     }
 
-    Remove-UserPathEntry (Join-Path $HOME '.local\bin')
+    if ($PSCmdlet.ShouldProcess('User PATH', 'Remove mise bin entry')) {
+        Remove-UserPathEntry (Join-Path $HOME '.local\bin')
+    }
 }
 
 # ---------------------------------------------------------------- state
@@ -117,7 +123,7 @@ if ($PurgeState) {
         Remove-Item -LiteralPath $script:StateDir -Recurse -Force
         Write-Step "deleted $script:StateDir"
     }
-} else {
+} elseif (-not $WhatIfPreference) {
     Add-Journal -Event 'teardown-complete' -Message 'Teardown finished; state and snapshots retained'
 }
 
