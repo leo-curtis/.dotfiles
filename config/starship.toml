@@ -1,5 +1,8 @@
 # Shared Starship prompt for zsh (macOS/Linux) and PowerShell (Windows).
-# Catppuccin Mocha-ish palette.
+#
+# Colors use ANSI names ("blue", "green", ...) instead of hex, so the prompt
+# inherits the palette of whatever terminal theme is active. Switching the
+# shared theme (theme.ps1 / ~/.config/theme) re-colors the prompt for free.
 
 add_newline = true
 command_timeout = 2000
@@ -9,7 +12,7 @@ $os$directory$git_branch$git_status$nodejs$python$golang$java$cmd_duration$line_
 
 [os]
 format = "[$symbol]($style) "
-style = "bold #cba6f7"
+style = "bold magenta"
 
 [os.symbols]
 Windows = "󰍲 "
@@ -18,40 +21,41 @@ Macos = " "
 
 [directory]
 format = "[$path]($style) "
-style = "bold #89b4fa"
+style = "bold blue"
 truncation_length = 3
 truncate_to_repo = false
 
 [git_branch]
 format = "[$symbol$branch]($style) "
-style = "#a6e3a1"
+style = "green"
+symbol = " "
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
-style = "#f9e2af"
+style = "yellow"
 
 [nodejs]
 format = "[$symbol($version )]($style)"
-style = "#a6e3a1"
+style = "green"
 
 [python]
 format = "[$symbol($version )]($style)"
-style = "#f9e2af"
+style = "yellow"
 
 [golang]
 format = "[$symbol($version )]($style)"
-style = "#89dceb"
+style = "cyan"
 
 [java]
 format = "[$symbol($version )]($style)"
-style = "#f38ba8"
+style = "red"
 
 [cmd_duration]
 min_time = 2000
 format = "[$duration]($style) "
-style = "bold #6c7086"
+style = "bright-black"
 
 [character]
-success_symbol = "[❯](bold #a6e3a1)"
-error_symbol = "[❯](bold #f38ba8)"
-vimcmd_symbol = "[❮](bold #f9e2af)"
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold yellow)"
