@@ -35,6 +35,8 @@ $fragmentSrc = Join-Path $repoRoot 'windows\windows-terminal.fragment.json'
 $fragmentDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\dotfiles'
 $fragmentDst = Join-Path $fragmentDir 'dotfiles.json'
 $herdrConfig = Join-Path $env:APPDATA 'herdr\config.toml'
+$wtSettings  = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
+$wtProfileGuid = '{7d1b2f8a-3c4e-5a6b-9d0e-1f2a3b4c5d6e}'
 
 function Get-CurrentTheme {
     if (Test-Path -LiteralPath $themeFile) {
@@ -101,10 +103,54 @@ function Set-TerminalTheme([string]$Theme) {
         Write-Host "  terminal: fragment template missing, skipped ($fragmentSrc)"
         return
     }
-    $json = Get-Content -LiteralPath $fragmentSrc -Raw | ConvertFrom-Json
-    $json.profiles[0].colorScheme = $themes[$Theme].terminal
+
+    $template = Get-Content -LiteralPath $fragmentSrc -Raw | ConvertFrom-Json
+    $schemeName = $themes[$Theme].terminal
+
+    # 1) Refresh the fragment (profile definition + fallback schemes).
+    $template.profiles[0].colorScheme = $schemeName
     New-Item -ItemType Directory -Force -Path $fragmentDir | Out-Null
-    $json | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fragmentDst -Encoding utf8
+    $template | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fragmentDst -Encoding utf8
+
+    # 2) Also write the schemes and the selected scheme into settings.json.
+    #    A running Windows Terminal watches settings.json, but only reads
+    #    fragments at startup, so this is what makes switching take effect
+    #    without restarting Terminal (new tabs pick it up).
+    if (-not (Test-Path -LiteralPath $wtSettings)) {
+        Write-Host "  terminal: settings.json not found, skipped ($wtSettings)"
+        return
+    }
+
+    $settings = Get-Content -LiteralPath $wtSettings -Raw | ConvertFrom-Json
+
+    $schemes = [System.Collections.Generic.List[object]]::new()
+    foreach ($s in @($settings.schemes)) {
+        if ($s.name -notin @($template.schemes.name)) { $schemes.Add($s) }
+    }
+    foreach ($s in @($template.schemes)) { $schemes.Add($s) }
+    $settings.schemes = $schemes.ToArray()
+
+    $wtProfile = @($settings.profiles.list) |
+        Where-Object { $_.guid -eq $wtProfileGuid } |
+        Select-Object -First 1
+    if ($wtProfile) {
+        if ($wtProfile.PSObject.Properties['colorScheme']) {
+            $wtProfile.colorScheme = $schemeName
+        } else {
+            $wtProfile | Add-Member -NotePropertyName colorScheme -NotePropertyValue $schemeName
+        }
+    }
+
+    $backup = "$wtSettings.dotfiles-backup"
+    if (-not (Test-Path -LiteralPath $backup)) {
+        Copy-Item -LiteralPath $wtSettings -Destination $backup
+    }
+
+    $json = $settings | ConvertTo-Json -Depth 100
+    $null = $json | ConvertFrom-Json   # validate before replacing the live file
+    $tmp = "$wtSettings.dotfiles-tmp"
+    Set-Content -LiteralPath $tmp -Value $json -Encoding utf8
+    Move-Item -LiteralPath $tmp -Destination $wtSettings -Force
 }
 
 function Show-Usage {
