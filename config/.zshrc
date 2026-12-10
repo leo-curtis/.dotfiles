@@ -72,6 +72,9 @@ alias ...='cd ../..'
 alias g='git'
 alias lg='lazygit'
 alias v='nvim'
+# Neovim only: keep the old vim/vi muscle memory working.
+alias vim='nvim'
+alias vi='nvim'
 
 # --- terminal integration --------------------------------------------------
 if [ -n "$GHOSTTY_RESOURCES_DIR" ]; then
