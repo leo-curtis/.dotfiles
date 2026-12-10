@@ -5,6 +5,10 @@ export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
 
+# User-scope install locations first: mise lives here, and the prompt/zoxide
+# blocks below need the tool bins mise adds when it activates.
+export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+
 # --- history ---------------------------------------------------------------
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=10000
@@ -35,16 +39,19 @@ if [ -f "$ZSH_PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
     source "$ZSH_PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
 fi
 
+# --- toolchains ------------------------------------------------------------
+# First, so the prompt and zoxide blocks can find the mise-managed binaries.
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate zsh)"
+fi
+
 # --- prompt ----------------------------------------------------------------
 if command -v starship >/dev/null 2>&1; then
     export STARSHIP_CONFIG="$HOME/.config/starship.toml"
     eval "$(starship init zsh)"
 fi
 
-# --- toolchains ------------------------------------------------------------
-if command -v mise >/dev/null 2>&1; then
-    eval "$(mise activate zsh)"
-fi
+# --- zoxide -----------------------------------------------------------------
 if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init zsh)"
 fi
@@ -77,8 +84,6 @@ if [ -x /opt/homebrew/bin/brew ]; then
 elif [ -x /usr/local/bin/brew ]; then
     eval "$(/usr/local/bin/brew shellenv)"
 fi
-
-export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
 
 if [ -f "$ZSH_PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
     source "$ZSH_PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
