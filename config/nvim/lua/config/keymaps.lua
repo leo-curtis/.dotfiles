@@ -1,5 +1,4 @@
--- Keymaps. Follows the LazyVim/Omarchy conventions so muscle memory carries
--- over, while staying on our lean plugin set.
+-- Keymaps, following LazyVim/Omarchy conventions.
 local map = vim.keymap.set
 
 -- Buffers / tabs -----------------------------------------------------------
@@ -67,8 +66,7 @@ map("t", "<leader>w", "<C-w>k", { desc = "Window above" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 
 -- Sidebar (neo-tree) -------------------------------------------------------
--- Defaults already cover: a add, A add dir, d delete, m move, r rename, ? help.
--- Add uppercase aliases to match the Omarchy cheat sheet.
+-- Uppercase aliases for the common file operations.
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("dotfiles_neotree", { clear = true }),
   pattern = "neo-tree",

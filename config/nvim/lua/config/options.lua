@@ -1,4 +1,4 @@
--- Editor options. Mirrors the old .vimrc closely, with a few modern defaults.
+-- Editor options.
 local opt = vim.opt
 
 -- Appearance ---------------------------------------------------------------
@@ -41,8 +41,7 @@ opt.splitright = true
 opt.splitbelow = true
 opt.wildmode = "longest:full,full"
 
--- We use neo-tree, so stop netrw from taking over directory buffers.
--- config/autocmds.lua opens neo-tree when Neovim starts on a directory.
+-- Directory buffers are handled by neo-tree (see config/autocmds.lua).
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 

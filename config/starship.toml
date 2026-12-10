@@ -1,8 +1,5 @@
 # Shared Starship prompt for zsh (macOS/Linux) and PowerShell (Windows).
-#
-# Colors use ANSI names ("blue", "green", ...) instead of hex, so the prompt
-# inherits the palette of whatever terminal theme is active. Switching the
-# shared theme (theme.ps1 / ~/.config/theme) re-colors the prompt for free.
+# ANSI color names ("blue", "green", ...) follow the active terminal theme.
 
 add_newline = true
 command_timeout = 2000

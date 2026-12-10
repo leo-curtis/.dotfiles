@@ -1,5 +1,5 @@
 # Shared zsh config for macOS and Linux. Windows uses PowerShell 7.
-# No oh-my-zsh: only plain setopt + two cloned plugins + Starship.
+# Two plugins (autosuggestions, syntax highlighting) plus Starship.
 
 export EDITOR=nvim
 export VISUAL=nvim
@@ -72,7 +72,7 @@ alias ...='cd ../..'
 alias g='git'
 alias lg='lazygit'
 alias v='nvim'
-# Neovim only: keep the old vim/vi muscle memory working.
+# vim/vi open Neovim.
 alias vim='nvim'
 alias vi='nvim'
 

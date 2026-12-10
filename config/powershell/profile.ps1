@@ -1,6 +1,6 @@
 # Dotfiles PowerShell profile.
-# Installed by windows/bootstrap.ps1 as a dot-source block inside
-# $PROFILE.CurrentUserAllHosts, so an existing profile is never overwritten.
+# Installed by windows/bootstrap.ps1 as a dot-source block in
+# $PROFILE.CurrentUserAllHosts.
 
 $env:EDITOR = 'nvim'
 $env:VISUAL = 'nvim'
@@ -58,7 +58,7 @@ function g { git @args }
 function lg { lazygit @args }
 function v { nvim @args }
 
-# Neovim only: keep the old vim/vi muscle memory working.
+# vim/vi open Neovim.
 Set-Alias -Name vim -Value nvim -Scope Global
 Set-Alias -Name vi  -Value nvim -Scope Global
 

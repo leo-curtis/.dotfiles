@@ -4,8 +4,7 @@
 # Machine-specific extras go in ~/.config/mise/config.local.toml, which is
 # untracked and merges over this file automatically.
 #
-# Every bootstrap package is prefixed with its manager on purpose: an unprefixed
-# key lets mise pick winget on Windows, which we do not want to rely on.
+# Bootstrap packages are prefixed with their package manager.
 
 [tools]
 # Runtimes and toolchains

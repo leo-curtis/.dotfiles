@@ -3,8 +3,8 @@
 # Windows uses windows/bootstrap.ps1.
 #
 # mise is the single control plane: toolchains and host packages both come from
-# config/mise/config.toml. This script only installs mise, links configs, and
-# boots the shell pieces mise does not manage (zsh plugins, fonts, Ghostty).
+# config/mise/config.toml. This script installs mise, links configs, and sets up
+# the shell pieces outside mise (zsh plugins, fonts, Ghostty).
 
 set -e
 
@@ -96,7 +96,7 @@ ln -s "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
 record link "$HOME/.config/nvim" "$LAST_BACKUP"
 log "Linked $HOME/.config/nvim"
 
-# Ghostty needs an absolute zsh path, so render instead of symlinking.
+# Ghostty config is rendered with an absolute zsh path.
 if [[ "$OSTYPE" == "darwin"* || "$OSTYPE" == "linux-gnu"* ]]; then
     mkdir -p "$HOME/.config/ghostty"
     ZSH_PATH="$(command -v zsh || true)"
@@ -183,11 +183,6 @@ else
     log "mise bootstrap (host packages, then toolchains)"
     mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
     mise bootstrap --yes
-fi
-
-# Old oh-my-zsh is intentionally not deleted; remove it yourself if present:
-if [ -d "$HOME/.oh-my-zsh" ]; then
-    log "Note: ~/.oh-my-zsh still exists and is no longer used."
 fi
 
 log "Done. Restart your shell."

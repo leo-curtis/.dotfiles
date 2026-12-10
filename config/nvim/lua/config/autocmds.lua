@@ -1,9 +1,7 @@
 -- Autocommands.
 local group = vim.api.nvim_create_augroup("dotfiles", { clear = true })
 
--- `nvim .` (or any single directory argument) should open neo-tree instead of
--- netrw. netrw is disabled in options.lua; without this, Neovim would just show
--- an empty buffer named after the directory.
+-- `nvim .` (or any single directory argument) opens neo-tree.
 vim.api.nvim_create_autocmd("VimEnter", {
   group = group,
   callback = function()
