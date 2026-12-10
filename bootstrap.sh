@@ -70,18 +70,25 @@ log "Linked $HOME/.config/nvim"
 # Ghostty needs an absolute zsh path, so render instead of symlinking.
 if [[ "$OSTYPE" == "darwin"* || "$OSTYPE" == "linux-gnu"* ]]; then
     mkdir -p "$HOME/.config/ghostty"
-    if [ -L "$HOME/.config/ghostty/config" ]; then
-        rm "$HOME/.config/ghostty/config"
-    elif [ -e "$HOME/.config/ghostty/config" ]; then
-        backup_file "$HOME/.config/ghostty/config"
-    fi
     ZSH_PATH="$(command -v zsh || true)"
     if [ -z "$ZSH_PATH" ]; then
         if [[ "$OSTYPE" == "darwin"* ]]; then ZSH_PATH=/bin/zsh; else ZSH_PATH=/usr/bin/zsh; fi
     fi
-    sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" \
-        > "$HOME/.config/ghostty/config"
-    log "Ghostty config rendered with command = $ZSH_PATH"
+    GHOSTTY_DEST="$HOME/.config/ghostty/config"
+    GHOSTTY_RENDERED="$(mktemp)"
+    sed "s|^command *=.*|command = $ZSH_PATH|" "$DOTFILES_DIR/config/ghostty.conf" > "$GHOSTTY_RENDERED"
+    if [ -e "$GHOSTTY_DEST" ] && cmp -s "$GHOSTTY_RENDERED" "$GHOSTTY_DEST"; then
+        rm -f "$GHOSTTY_RENDERED"
+        log "Ghostty config up to date (command = $ZSH_PATH)"
+    else
+        if [ -L "$GHOSTTY_DEST" ]; then
+            rm -f "$GHOSTTY_DEST"
+        elif [ -e "$GHOSTTY_DEST" ]; then
+            backup_file "$GHOSTTY_DEST"
+        fi
+        mv "$GHOSTTY_RENDERED" "$GHOSTTY_DEST"
+        log "Ghostty config rendered with command = $ZSH_PATH"
+    fi
 fi
 
 # --- 3. zsh plugins --------------------------------------------------------
