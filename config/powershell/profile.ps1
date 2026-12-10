@@ -56,6 +56,10 @@ function g { git @args }
 function lg { lazygit @args }
 function v { nvim @args }
 
+# Neovim only: keep the old vim/vi muscle memory working.
+Set-Alias -Name vim -Value nvim -Scope Global
+Set-Alias -Name vi  -Value nvim -Scope Global
+
 # --- quality of life --------------------------------------------------------
 Set-Alias -Name which -Value Get-Command
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
