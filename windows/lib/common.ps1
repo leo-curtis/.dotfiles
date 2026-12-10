@@ -1,5 +1,4 @@
 # Shared helpers for windows/bootstrap.ps1 and windows/teardown.ps1.
-# Dot-source this file; it only defines functions and paths.
 
 $script:RepoRoot  = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $script:StateDir  = Join-Path $env:LOCALAPPDATA 'dotfiles'

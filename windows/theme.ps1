@@ -21,9 +21,6 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Canonical name -> per-tool identifiers.
-# To add a theme: add it here, add a scheme with the same `terminal` name in
-# windows/windows-terminal.fragment.json, and add a plugin in
-# config/nvim/lua/config/theme.lua.
 $themes = [ordered]@{
     'rose-pine' = @{ herdr = 'rose-pine'; terminal = 'Rose Pine' }
     'gruvbox'   = @{ herdr = 'gruvbox';   terminal = 'Gruvbox Dark Hard' }
@@ -107,15 +104,13 @@ function Set-TerminalTheme([string]$Theme) {
     $template = Get-Content -LiteralPath $fragmentSrc -Raw | ConvertFrom-Json
     $schemeName = $themes[$Theme].terminal
 
-    # 1) Refresh the fragment (profile definition + fallback schemes).
     $template.profiles[0].colorScheme = $schemeName
     New-Item -ItemType Directory -Force -Path $fragmentDir | Out-Null
     $template | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fragmentDst -Encoding utf8
 
-    # 2) Also write the schemes and the selected scheme into settings.json.
-    #    A running Windows Terminal watches settings.json, but only reads
-    #    fragments at startup, so this is what makes switching take effect
-    #    without restarting Terminal (new tabs pick it up).
+    # Write the schemes and the selected scheme into settings.json too: a
+    # running Windows Terminal watches settings.json but reads fragments only
+    # at startup, so this is what makes a switch apply without a restart.
     if (-not (Test-Path -LiteralPath $wtSettings)) {
         Write-Host "  terminal: settings.json not found, skipped ($wtSettings)"
         return

@@ -7,9 +7,7 @@
 #   theme gruvbox
 #   theme current
 #
-# The chosen name is stored in ~/.config/theme. Neovim reads it at startup,
-# herdr's [theme] name is updated in place, and the Ghostty theme line is
-# rewritten. Starship uses ANSI colors, so it follows the terminal for free.
+# The chosen name is stored in ~/.config/theme and read by Neovim at startup.
 set -euo pipefail
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -54,7 +52,6 @@ Usage:
 EOF
 }
 
-# Prints "herdr|ghostty" for a theme name, or nothing if unknown.
 theme_entry() {
     local name="$1" n h g
     while IFS='|' read -r n h g; do

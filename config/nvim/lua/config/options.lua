@@ -1,16 +1,17 @@
--- Editor options.
+-- Directory buffers are handled by neo-tree (see config/autocmds.lua).
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 local opt = vim.opt
 
--- Appearance ---------------------------------------------------------------
 opt.number = true
 opt.relativenumber = true
 opt.termguicolors = true
 opt.signcolumn = "yes"
-opt.laststatus = 3 -- one global statusline (lualine globalstatus)
+opt.laststatus = 3
 opt.showmode = true
 opt.ruler = true
 
--- Editing ------------------------------------------------------------------
 opt.mouse = "a"
 opt.clipboard = "unnamedplus"
 opt.expandtab = true
@@ -24,13 +25,11 @@ opt.wrap = false
 opt.scrolloff = 8
 opt.sidescrolloff = 8
 
--- Search -------------------------------------------------------------------
 opt.ignorecase = true
 opt.smartcase = true
 opt.hlsearch = true
 opt.incsearch = true
 
--- Files and windows --------------------------------------------------------
 opt.swapfile = false
 opt.undofile = true
 opt.hidden = true
@@ -41,11 +40,6 @@ opt.splitright = true
 opt.splitbelow = true
 opt.wildmode = "longest:full,full"
 
--- Directory buffers are handled by neo-tree (see config/autocmds.lua).
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
--- Persist undo history under the state dir.
 local undodir = vim.fn.stdpath("state") .. "/undo"
 if vim.fn.isdirectory(undodir) == 0 then
   vim.fn.mkdir(undodir, "p")

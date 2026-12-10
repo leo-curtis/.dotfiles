@@ -1,12 +1,5 @@
 -- Neovim config shared by every platform.
---
--- Installed by bootstrap into the platform config directory:
---   Windows    %LOCALAPPDATA%\nvim
---   macOS/Linux ~/.config/nvim
---
--- Options and keymaps live in lua/config, plugins in lua/plugins.
--- The colourscheme follows the shared theme switch (`theme <name>`), which
--- writes ~/.config/theme.
+-- Installed by bootstrap to %LOCALAPPDATA%\nvim (Windows) or ~/.config/nvim.
 
 -- Leader must be set before lazy.nvim loads any plugin.
 vim.g.mapleader = " "

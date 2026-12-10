@@ -1,11 +1,9 @@
--- Keymaps, following LazyVim/Omarchy conventions.
 local map = vim.keymap.set
 
--- Buffers / tabs -----------------------------------------------------------
--- <S-h>/<S-l> and <leader>bd live with bufferline (lua/plugins/bufferline.lua).
 map("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Next buffer" })
 map("n", "<leader>bp", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
 map("n", "<leader>bb", "<cmd>b#<cr>", { desc = "Last-used buffer" })
+map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
 map("n", "<leader>bl", function()
   for _, b in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
     local name = b.name ~= "" and b.name or "[No Name]"
@@ -13,13 +11,11 @@ map("n", "<leader>bl", function()
   end
 end, { desc = "List buffers" })
 
--- Search -------------------------------------------------------------------
 map("n", "<leader><space>", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
 map("n", "<leader>sg", "<cmd>Telescope live_grep<cr>", { desc = "Search content" })
 map("n", "<leader>/", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>")
 
--- Windows ------------------------------------------------------------------
 map("n", "<leader>w", "<C-w>w", { desc = "Next window" })
 map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
 map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
@@ -32,11 +28,9 @@ map("n", "<leader><Right>", "<cmd>vertical resize +10<cr>", { desc = "Grow width
 map("n", "<leader><Up>", "<cmd>resize +10<cr>", { desc = "Grow height" })
 map("n", "<leader><Down>", "<cmd>resize -10<cr>", { desc = "Shrink height" })
 
--- Move selected lines ------------------------------------------------------
 map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
 map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
--- Terminal -----------------------------------------------------------------
 local term_buf = nil
 
 local function toggle_terminal()
@@ -65,8 +59,7 @@ end, { desc = "Toggle terminal" })
 map("t", "<leader>w", "<C-w>k", { desc = "Window above" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 
--- Sidebar (neo-tree) -------------------------------------------------------
--- Uppercase aliases for the common file operations.
+-- neo-tree maps the file operations in lowercase; add uppercase aliases.
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("dotfiles_neotree", { clear = true }),
   pattern = "neo-tree",
@@ -76,5 +69,3 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
-
-

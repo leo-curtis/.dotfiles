@@ -1,6 +1,3 @@
--- lazy.nvim bootstrap and plugin setup.
-local theme = require("config.theme")
-
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local out = vim.fn.system({
@@ -18,7 +15,6 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  -- Every file in lua/plugins returns one or more plugin specs.
   { import = "plugins" },
 }, {
   checker = { enabled = false },

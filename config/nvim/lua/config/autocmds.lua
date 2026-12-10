@@ -1,7 +1,6 @@
--- Autocommands.
 local group = vim.api.nvim_create_augroup("dotfiles", { clear = true })
 
--- `nvim .` (or any single directory argument) opens neo-tree.
+-- `nvim .` opens neo-tree and keeps the sidebar as the only window.
 vim.api.nvim_create_autocmd("VimEnter", {
   group = group,
   callback = function()
@@ -23,7 +22,6 @@ vim.api.nvim_create_autocmd("VimEnter", {
   end,
 })
 
--- Yank highlight.
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,
   callback = function()

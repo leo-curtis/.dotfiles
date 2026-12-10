@@ -1,10 +1,7 @@
 #!/bin/bash
-# Dotfiles bootstrap for macOS and Linux.
-# Windows uses windows/bootstrap.ps1.
-#
-# mise is the single control plane: toolchains and host packages both come from
-# config/mise/config.toml. This script installs mise, links configs, and sets up
-# the shell pieces outside mise (zsh plugins, fonts, Ghostty).
+# Dotfiles bootstrap for macOS and Linux. Windows uses windows/bootstrap.ps1.
+# mise (config/mise/config.toml) provides toolchains and host packages; this
+# script installs mise, links configs, and sets up zsh plugins, fonts and Ghostty.
 
 set -e
 
@@ -65,7 +62,6 @@ sync_file() {
     log "Linked $dest -> $src"
 }
 
-# --- 1. mise ---------------------------------------------------------------
 if ! command -v mise >/dev/null 2>&1; then
     log "Installing mise"
     curl -fsSL https://mise.run | sh
@@ -79,7 +75,6 @@ if [[ "$OSTYPE" == "darwin"* ]] && ! command -v brew >/dev/null 2>&1; then
     eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
 fi
 
-# --- 2. link configs -------------------------------------------------------
 log "Linking configuration"
 sync_file "$DOTFILES_DIR/config/.zshrc" "$HOME/.zshrc"
 sync_file "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
@@ -132,7 +127,6 @@ if [[ "$OSTYPE" == "darwin"* || "$OSTYPE" == "linux-gnu"* ]]; then
     fi
 fi
 
-# Theme switcher, exposed as `theme` on PATH.
 log "Installing theme switcher"
 mkdir -p "$HOME/.local/bin"
 LAST_BACKUP=""
@@ -145,7 +139,6 @@ install -m 0755 "$DOTFILES_DIR/theme.sh" "$HOME/.local/bin/theme"
 record bin "$HOME/.local/bin/theme" "$LAST_BACKUP"
 log "Installed $HOME/.local/bin/theme"
 
-# --- 3. zsh plugins --------------------------------------------------------
 ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
 mkdir -p "$ZSH_PLUGINS"
 if [ ! -d "$ZSH_PLUGINS/zsh-autosuggestions" ]; then
@@ -159,7 +152,6 @@ if [ ! -d "$ZSH_PLUGINS/zsh-syntax-highlighting" ]; then
     record dir "$ZSH_PLUGINS/zsh-syntax-highlighting" -
 fi
 
-# --- 4. fonts (Linux only; the cask handles macOS) -------------------------
 if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     FONT_DIR="$HOME/.local/share/fonts"
     mkdir -p "$FONT_DIR"
@@ -174,7 +166,6 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     fi
 fi
 
-# --- 5. packages + tools ---------------------------------------------------
 if [ "$SKIP_PACKAGES" = 1 ]; then
     log "mise install (tools only; --skip-packages)"
     mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true

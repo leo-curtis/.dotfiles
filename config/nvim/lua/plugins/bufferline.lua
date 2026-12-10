@@ -1,4 +1,3 @@
--- Buffer/tab line: the "file tabs" in the Omarchy cheat sheet.
 return {
   {
     "akinsho/bufferline.nvim",

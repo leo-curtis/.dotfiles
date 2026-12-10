@@ -1,4 +1,3 @@
--- Git controls: <leader>gg opens lazygit (installed via mise).
 return {
   {
     "kdheepak/lazygit.nvim",

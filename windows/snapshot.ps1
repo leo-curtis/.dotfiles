@@ -60,7 +60,6 @@ function Try-Step {
 
 function Invoke-Capture {
     param([scriptblock]$Body)
-    # Runs a native command, merges stderr, and returns its text.
     $oldOut = $OutputEncoding
     $oldCon = [Console]::OutputEncoding
     try {
@@ -309,7 +308,6 @@ Try-Step 'config-file-copies' {
             Copy-Item -LiteralPath $src -Destination (Join-Path $filesDir $k) -Force
         }
     }
-    # snapshot of the whole ~/.config tree, one level, for reference
     $cfg = Join-Path $env:USERPROFILE '.config'
     if (Test-Path -LiteralPath $cfg) {
         $lines = Get-ChildItem -LiteralPath $cfg -Force | ForEach-Object { "{0}`t{1}" -f $_.Mode, $_.Name }
@@ -381,21 +379,6 @@ Try-Step 'journal' {
         ''
     ) -join "`n"
     [System.IO.File]::AppendAllText($journalMd, "$md`n", $script:Utf8)
-
-    # Reminder that must happen before opencode is replaced.
-    $tasks = Join-Path $StateDir 'PENDING-TASKS.md'
-    if (-not (Test-Path -LiteralPath $tasks)) {
-        Write-Utf8 $tasks @'
-# Pending tasks
-
-- [ ] **Before removing/replacing opencode**: write `Desktop\opencode-dotfiles-notes-<date>.md`
-      with anything decided after the last chat export (see
-      `Desktop\opencode-dotfiles-chat-2026-12-08.md`), so a fresh session can pick up.
-- [ ] Prune dead/duplicate PATH entries (after package changes).
-- [ ] Reboot (Chocolatey reported a pending reboot at 2026-12-08).
-- [ ] Run `mise doctor` and compare `winget list` / `where` against the snapshot.
-'@
-    }
 }
 
 # ---------------------------------------------------------------- errors + summary
