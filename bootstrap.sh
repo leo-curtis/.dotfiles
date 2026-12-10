@@ -8,6 +8,23 @@
 
 set -e
 
+SKIP_PACKAGES=0
+for arg in "$@"; do
+    case "$arg" in
+        --skip-packages) SKIP_PACKAGES=1 ;;
+        -h|--help)
+            echo "Usage: bootstrap.sh [--skip-packages]"
+            echo "  --skip-packages  install mise tools but not host packages (no sudo)"
+            exit 0
+            ;;
+        *)
+            echo "unknown option: $arg" >&2
+            echo "Usage: bootstrap.sh [--skip-packages]" >&2
+            exit 1
+            ;;
+    esac
+done
+
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
 mkdir -p "$STATE_DIR"
@@ -158,9 +175,15 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
 fi
 
 # --- 5. packages + tools ---------------------------------------------------
-log "mise bootstrap (host packages, then toolchains)"
-mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
-mise bootstrap --yes
+if [ "$SKIP_PACKAGES" = 1 ]; then
+    log "mise install (tools only; --skip-packages)"
+    mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+    mise install --yes
+else
+    log "mise bootstrap (host packages, then toolchains)"
+    mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+    mise bootstrap --yes
+fi
 
 # Old oh-my-zsh is intentionally not deleted; remove it yourself if present:
 if [ -d "$HOME/.oh-my-zsh" ]; then
