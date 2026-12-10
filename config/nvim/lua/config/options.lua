@@ -41,6 +41,11 @@ opt.splitright = true
 opt.splitbelow = true
 opt.wildmode = "longest:full,full"
 
+-- We use neo-tree, so stop netrw from taking over directory buffers.
+-- config/autocmds.lua opens neo-tree when Neovim starts on a directory.
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 -- Persist undo history under the state dir.
 local undodir = vim.fn.stdpath("state") .. "/undo"
 if vim.fn.isdirectory(undodir) == 0 then

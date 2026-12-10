@@ -79,10 +79,4 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Yank highlight -----------------------------------------------------------
-vim.api.nvim_create_autocmd("TextYankPost", {
-  group = vim.api.nvim_create_augroup("dotfiles_yank", { clear = true }),
-  callback = function()
-    vim.highlight.on_yank({ timeout = 300 })
-  end,
-})
+
