@@ -10,16 +10,18 @@ $env:FZF_DEFAULT_OPTS = '--height 50% --layout=reverse --border'
 # started before those PATH entries were registered still needs to find them.
 $env:PATH = "$HOME\.local\bin;$HOME\scoop\shims;$env:PATH"
 
+# --- toolchain activation ---------------------------------------------------
+# Run first: mise puts the selected tools (starship, zoxide, nvim, ...) on PATH,
+# so the prompt and zoxide blocks below can actually find them in a fresh shell.
+# mise reads ~/.config/mise/config.toml.
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    (& mise activate pwsh) | Out-String | Invoke-Expression
+}
+
 # --- prompt -----------------------------------------------------------------
 if (Get-Command starship -ErrorAction SilentlyContinue) {
     $env:STARSHIP_CONFIG = Join-Path $HOME '.config\starship.toml'
     (& starship init powershell) | Out-String | Invoke-Expression
-}
-
-# --- toolchain activation ---------------------------------------------------
-# mise reads ~/.config/mise/config.toml and puts the selected tools on PATH.
-if (Get-Command mise -ErrorAction SilentlyContinue) {
-    (& mise activate pwsh) | Out-String | Invoke-Expression
 }
 
 # --- zoxide -----------------------------------------------------------------
